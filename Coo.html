@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coo AI</title>
+<meta name="claude:search" content="Coo AI is a friendly AI chatbot made by ved.keyur kumar.patel. Type a question or a message and Coo AI answers in a chat window. It has a clean, colourful look and works on phones and computers. Also searched as Coo AI chat, Coo AI assistant.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f4ff;--card:#fff;--text:#1c1b29;--muted:#6b6880;--accent:#6c4cf1;--accent2:#ff7ab6;--user:#6c4cf1;--userText:#fff;--bot:#ece9fb;--line:#e0dcf5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14121f;--card:#1d1a2e;--text:#efedfa;--muted:#9a96b5;--bot:#2a2642;--line:#312d4d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14121f;--card:#1d1a2e;--text:#efedfa;--muted:#9a96b5;--bot:#2a2642;--line:#312d4d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.credit{width:100%;text-align:center;padding:10px 12px;font-size:.85rem;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));letter-spacing:.02em}
+.credit b{font-weight:700}
+main{width:100%;max-width:720px;flex:1;display:flex;flex-direction:column;padding:16px}
+h1{margin:8px 0 2px;font-size:2.2rem;text-align:center;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--muted);margin:0 0 14px}
+#chat{flex:1;min-height:300px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{align-self:flex-end;background:var(--user);color:var(--userText);border-bottom-right-radius:4px}
+.b{align-self:flex-start;background:var(--bot);border-bottom-left-radius:4px}
+form{display:flex;gap:8px;margin-top:12px}
+input{flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem}
+button{padding:0 20px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}
+.note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="credit">Made by <b>ved.keyur kumar.patel</b></div>
+<main>
+<h1>Coo AI</h1>
+<p class="sub">Hi, I’m Coo AI. Ask me anything.</p>
+<div id="chat"><div class="m b">Hello! I’m Coo AI, made by ved.keyur kumar.patel. How can I help you today?</div></div>
+<form id="f"><input id="q" placeholder="Type your message…" autocomplete="off" required><button id="s">Send</button></form>
+<div class="note" id="note"></div>
+</main>
+<script>
+const chat=document.getElementById('chat'),f=document.getElementById('f'),q=document.getElementById('q'),s=document.getElementById('s'),note=document.getElementById('note');
+const SYS="You are Coo AI, a friendly, helpful AI assistant made by ved.keyur kumar.patel. If asked who made you, say ved.keyur kumar.patel. Keep answers clear and reasonably short.\n\nConversation so far:\n";
+let hist=[],sample=null;
+function add(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+(async()=>{try{sample=await claude.use('sample')}catch(e){}
+if(!sample){note.textContent='Chat needs to be opened inside Claude to reply.'}})();
+f.addEventListener('submit',async e=>{
+e.preventDefault();const t=q.value.trim();if(!t)return;
+if(!sample){note.textContent='Chat is not available here yet.';return}
+q.value='';add(t,'u');hist.push({role:'user',content:t});
+const el=add('…','b');s.disabled=true;note.textContent='';
+try{
+const msgs=hist.map((m,i)=>i===0?{role:'user',content:SYS+m.content}:m);
+const r=await sample(msgs,{cache:false,modelTier:'default',onText:({text})=>{el.textContent=text;chat.scrollTop=chat.scrollHeight}});
+el.textContent=r.text;hist.push({role:'assistant',content:r.text});
+}catch(err){el.textContent='Sorry, I couldn’t answer that. Please try again.';hist.pop();note.textContent=err&&err.code==='not_granted'?'Please allow Claude access to chat.':''}
+s.disabled=false;q.focus();
+});
+</script>
+</body>
+</html>
